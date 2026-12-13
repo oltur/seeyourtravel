@@ -33,6 +33,8 @@
         if (m[1] && STYLES[m[1]]) { try { localStorage.setItem('syt_imStyle', m[1]); } catch (e) { } }
         return true;
     }
+    function modePref() { try { return localStorage.getItem('syt_imMode'); } catch (e) { return null; } }
+    function hasWebGl() { try { var c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } }
     function tr(key, fallback) { var s = $.t ? $.t(key) : key; return (!s || s === key) ? fallback : s; }
     function pref(name) { try { return localStorage.getItem('syt_im' + name) !== '0'; } catch (e) { return true; } }
 
@@ -258,7 +260,7 @@
         var a = c.side * -22;                                   // turned toward the road
         var fo = PHONE ? .74 : .84;
         var fade = t < .10 ? t / .10 : (t > fo ? Math.max(0, (1 - t) / (1 - fo)) : 1);
-        c.el.style.opacity = fade.toFixed(3);
+        c.el.style.opacity = (fade * 0.7).toFixed(3);   // 30% see-through
         c.el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,' + z.toFixed(1) + 'px) rotateY(' + a + 'deg)';
     }
 
@@ -506,7 +508,7 @@
     function fsEnter() { try { var p = (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen).call(fsEl); if (p && p.catch) p.catch(function () { }); } catch (e) { } }
     function fsLeave() { try { var p = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (p && p.catch) p.catch(function () { }); } catch (e) { } }
     window.sytFullscreen = { toggle: function () { fsAuto = false; fsOn() ? fsLeave() : fsEnter(); }, can: fsCan };
-    window.sytImmersive = { refreshHash: writeHash, zoomTarget: function () { return ZOOM + zoomOff; }, gl: function () { return gl; }, setStyle: setStyle, stats: function () { var s = {}; pool.forEach(function (p) { var k = p.source || '?'; s[k] = (s[k] || 0) + 1; }); return { pool: pool.length, bySource: s }; }, toggle: function () { on ? leave() : enter(); }, isOn: function () { return on; } };
+    window.sytImmersive = { refreshHash: writeHash, zoomTarget: function () { return ZOOM + zoomOff; }, gl: function () { return gl; }, setStyle: setStyle, stats: function () { var s = {}; pool.forEach(function (p) { var k = p.source || '?'; s[k] = (s[k] || 0) + 1; }); return { pool: pool.length, bySource: s }; }, toggle: function () { try { localStorage.setItem('syt_imMode', on ? '2d' : '3d'); } catch (e) { } on ? leave() : enter(); }, isOn: function () { return on; } };
 
     $(function () {
         if (!fsCan()) $('#fsButton').hide();
@@ -520,8 +522,10 @@
             if (typeof orig === 'function') orig(photos, p, tol);
             feed(photos);
         };
-        if (readHash()) {
-            // opened with #3d in the address: switch the mode on as soon as the track has loaded
+        // 3D is the default view; the button remembers a choice of the normal map. Not when another link target (#help) or a device without WebGL
+        var want3d = readHash() || (modePref() !== '2d' && !/^#./.test(location.hash || '') && hasWebGl());
+        if (want3d) {
+            // opened with #3d in the address (or by default): switch the mode on as soon as the track has loaded
             $('#imStyle').val(styleName());
             var tries = 0, wait = setInterval(function () {
                 if (++tries > 120) return clearInterval(wait);
