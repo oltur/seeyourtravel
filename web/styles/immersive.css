@@ -7,6 +7,7 @@ body.immersive .leaflet-control-container, body.immersive #imageDiv0, body.immer
 #imMap { position: fixed; inset: 0; z-index: 510; }   /* full height: mountains rise into the sky instead of being cut at a line */
 #imMap .maplibregl-canvas { outline: 0; }
 #imMap .maplibregl-ctrl-attrib { font-size: 10px; }
+.imVehicle { opacity: 1 !important; z-index: 3; }   /* the map fades markers it thinks are behind a building or hill: never the vehicle */
 .imVehicle img { width: 54px; height: 54px; display: block; filter: drop-shadow(0 3px 4px rgba(0,0,0,.45)); }
 #imCards { position: fixed; left: 0; right: 0; top: 0; height: 100vh; z-index: 520; perspective: 700px; perspective-origin: 50% 36%; pointer-events: none; overflow: hidden; }
 .imCard { position: absolute; left: 50%; top: 36%; width: min(46vw, 620px); height: min(30vw, 410px); margin: calc(min(15vw, 205px) * -1) 0 0 calc(min(23vw, 310px) * -1);
@@ -63,3 +64,12 @@ body.immersive #sytLegal { bottom: 34px; }
 #imLoading { position: fixed; left: 50%; top: 45%; transform: translate(-50%,-50%); z-index: 1002; padding: 10px 18px; border-radius: 22px; background: rgba(10,22,44,.7); color: #fff; font: 600 14px sans-serif; pointer-events: none; }
 #imLoading::before { content: ''; display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px; border: 2px solid #fff; border-top-color: transparent; border-radius: 50%; animation: imSpin .8s linear infinite; }
 @keyframes imSpin { to { transform: rotate(360deg); } }
+
+/* phones: a bigger vehicle, and in landscape the photos are sized by the (small) height */
+@media (max-width: 700px) { .imVehicle img { width: 64px; height: 64px; } }
+@media (max-height: 500px) and (pointer: coarse) {
+    .imVehicle img { width: 56px; height: 56px; }
+    .imCard { width: 46vh; height: 31vh; margin: -15vh 0 0 -23vh; box-shadow: 0 4px 10px rgba(0,0,0,.45); }
+    #imTicker { top: 34px; height: 22px; font: 600 11px/22px sans-serif; }
+    #imZoom { bottom: 60px; right: 10px; } #imZoom button { width: 34px; height: 34px; }
+}

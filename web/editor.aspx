@@ -205,7 +205,7 @@
                                 <option value="aman.gif">aman.gif</option>
                                 <option value="mybike.png">mybike.png</option>
                                 <option value="mycar.png" selected="selected">mycar.png</option>
-                                <option value="mybus.png">mybus.png</option>
+                                <option value="mybus.svg">mybus.svg</option>
                                 <option value="myyacht.png">myyacht.png</option>
                                 <option value="myplane.png">myplane.png</option>
                             </select>
@@ -634,7 +634,7 @@
                 setAnimatedMarkerIcon(t);
             }
             else if (x == "Bus") {
-                var t = "mybus.png";
+                var t = "mybus.svg";
                 $("#velocityMetersPerSec").val(Math.round(80 * 100 * 1000 / 3660));
                 $("#icon").val(t);
                 setAnimatedMarkerIcon(t);

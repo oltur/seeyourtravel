@@ -1328,7 +1328,7 @@ function init(filename, handler) {
 
                 // the vehicle chosen in the editor ("Travel with"); tracks without one keep the target sign
                 // the picture saved with the track, else the one for its "Travel with" (walking man, bike, car, ...), else the target sign
-                var VEHICLE_ICONS = { WalkingMan: "aman.gif", Bike: "mybike.png", Car: "mycar.png", Bus: "mybus.png", Yacht: "myyacht.png", Plane: "myplane.png" };
+                var VEHICLE_ICONS = { WalkingMan: "aman.gif", Bike: "mybike.png", Car: "mycar.png", Bus: "mybus.svg", Yacht: "myyacht.png", Plane: "myplane.png" };
                 var iconFile = (track.icon && /^[\w.-]+\.(png|gif|jpg|jpeg|svg)$/i.test(track.icon)) ? track.icon : "currentposition.png";
                 if (iconFile === "currentposition.png" && VEHICLE_ICONS[track.travelWith]) iconFile = VEHICLE_ICONS[track.travelWith];
                 var vehicle = iconFile !== "currentposition.png";

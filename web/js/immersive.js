@@ -15,7 +15,7 @@
         var s = null; try { s = localStorage.getItem('syt_imStyle'); } catch (e) { }
         return STYLES[s] ? s : 'liberty';
     }
-    var PHONE = window.matchMedia && matchMedia('(max-width: 700px)').matches;   // fewer flying photos on a phone
+    var PHONE = window.matchMedia && matchMedia('(max-width: 700px), (max-height: 500px) and (pointer: coarse)').matches;   // fewer flying photos on a phone
     var PHOTO_LIFE_MS = PHONE ? 10500 : 8500, SPAWN_MS = PHONE ? 2300 : 1300, MAX_CARDS = PHONE ? 5 : 9, POOL_MAX = 40, PITCH = 68, ZOOM = 16.3;
     var on = false, raf = 0, last = 0, spawnAcc = 0, side = 1, heading = 0, gl = null, glReady = false, vehMarker = null, loading = false;
     var spawned = 0, pool = [], seen = {}, cards = [], $cards = null, $gl = null, routeKey = null;
@@ -457,7 +457,8 @@
     function enter() {
         if (on || typeof map === 'undefined' || typeof animatedMarker === 'undefined') return;
         on = true;
-        if (PHONE && fsCan() && !fsOn()) { fsAuto = true; fsEnter(); }   // the 3D button click allows it
+        if (PHONE && fsCan() && !fsOn()) { fsAuto = true; fsEnter(); }
+        if (PHONE) setTimeout(function () { if (on && window.innerHeight > window.innerWidth) rotateHint(); }, 2500);   // the 3D button click allows it
         document.body.classList.add('immersive');
         $('#immersiveButton').addClass('on');
         writeHash();
@@ -486,6 +487,7 @@
         if (!on) return;
         on = false;
         if (fsAuto && fsOn()) fsLeave(); fsAuto = false;
+        try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) { }
         cancelAnimationFrame(raf);
         document.body.classList.remove('immersive');
         glMarkers = {}; glPopup = null; setupDone = false; glReady = false; vehMarker = null; skyKey = ''; camKey = ''; fxCtx = null; fxW = fxH = 0; seen = {}; pool = []; lowered = false;   // a new 3D session starts from scratch
@@ -506,7 +508,10 @@
     var fsEl = document.documentElement, fsAuto = false;
     function fsOn() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
     function fsCan() { return !!(fsEl.requestFullscreen || fsEl.webkitRequestFullscreen); }
-    function fsEnter() { try { var p = (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen).call(fsEl); if (p && p.catch) p.catch(function () { }); } catch (e) { } }
+    function fsEnter() { try { var p = (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen).call(fsEl); if (p && p.then) p.then(lockLandscape, function () { }); } catch (e) { } }
+    // a phone turns to landscape by itself (works in full screen on Android; iPhone cannot, so a hint is shown instead)
+    function lockLandscape() { try { if (PHONE && fsAuto && screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () { }); } catch (e) { } }
+    function rotateHint() { try { if (PHONE && window.innerHeight > window.innerWidth && window.toastr && !sessionStorage.getItem('syt_rotHint')) { sessionStorage.setItem('syt_rotHint', '1'); toastr.info(tr('ImRotate', 'Turn the phone sideways for a wider view')); } } catch (e) { } }
     function fsLeave() { try { var p = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (p && p.catch) p.catch(function () { }); } catch (e) { } }
     window.sytFullscreen = { toggle: function () { fsAuto = false; fsOn() ? fsLeave() : fsEnter(); }, can: fsCan };
     window.sytImmersive = { refreshHash: writeHash, zoomTarget: function () { return ZOOM + zoomOff; }, gl: function () { return gl; }, setStyle: setStyle, stats: function () { var s = {}; pool.forEach(function (p) { var k = p.source || '?'; s[k] = (s[k] || 0) + 1; }); return { pool: pool.length, bySource: s }; }, toggle: function () { try { localStorage.setItem('syt_imMode', on ? '2d' : '3d'); } catch (e) { } on ? leave() : enter(); }, isOn: function () { return on; } };
