@@ -296,8 +296,9 @@
                 }
             } catch (e) { console.log('3D buildings: ' + e); }
             addTerrain();
-            var data = (window.track && track.trackData) || [], step = Math.max(1, Math.floor(data.length / 1500)), pts = [];
+            var data = (window.track && track.trackData) || [], step = Math.max(1, Math.floor(data.length / 40000)), pts = [];   // (every point: a thinned line cuts the corners the vehicle really drives)
             for (var i = 0; i < data.length; i += step) pts.push([data[i].lng, data[i].lat]);
+            if (data.length && (data.length - 1) % step) pts.push([data[data.length - 1].lng, data[data.length - 1].lat]);
             if (pts.length > 1) {
                 gl.addSource('route', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: pts } } });
                 gl.addLayer({ id: 'route-casing', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': 11 } });
